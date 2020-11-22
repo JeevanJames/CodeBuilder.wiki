@@ -41,7 +41,12 @@ builder.Line("DateTime dt = DateTime.Now;", () =>
 ```
 
 ## `Inline` method
-The `Inline` method starts a block of code that appends to a single line until the `Done` method is called. The `Inline` method overloads are similar to the `Line` methods, except that they act on a single line.
+The `Inline` method starts a block of code that appends to a single line until the `Done` method is called. The `Done` method ends the single line context, outputs the completed line in the builder and moves to the next line.
+
+Inside the `Inline` context, the following fluent methods are available to construct the single line:
+
+### `Add` method
+`Add` appends a string to the line, optionally controlled by a `bool` condition or `Func<bool>` predicate (similar to the signature of the `Line` method).
 ```cs
 // If cs8 is true, generates "Customer? customer = null!;"
 // If cs8 is false, generates "Customer customer = null;"
@@ -54,4 +59,16 @@ builder.Inline("Customer")
     .Done();
 ```
 
-The `Done` method ends the single line context, outputs the completed line in the builder and moves to the next line.
+### `Repeat` method
+The `Repeat` method is similar to the `Repeat` method on the `CodeBuilder` class, except it can only help construct a single line.
+```cs
+// This call generates the following line:
+// AddUser(firstName, lastName, email, dob, isActive);
+string[] parameters = { "firstName", "lastName", "email", "dob", "isActive" };
+builder.Inline("AddUser(")             // method call and opening parens
+    .Repeat(parameters, (cb, s) => cb
+        .Add(s.Item)                   // parameter name
+        .Add(", ", !s.IsLast))         // add comma if not the last item
+    .Add(");")                         // closing parens and semi-colon
+    .Done();
+```
