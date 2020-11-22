@@ -43,11 +43,14 @@ builder.Line("DateTime dt = DateTime.Now;", () =>
 ## `Inline` method
 The `Inline` method starts a block of code that appends to a single line until the `Done` method is called. The `Inline` method overloads are similar to the `Line` methods, except that they act on a single line.
 ```cs
-// The above conditional Line call can also be done like this
-bool useUtc = true;
-builder.Inline("DateTime dt = ")
-    .Inline("DateTime.Now;", !useUtc)
-    .Inline("DateTime.UtcNow;", useUtc)
+// If cs8 is true, generates "Customer? customer = null!;"
+// If cs8 is false, generates "Customer customer = null;"
+bool cs8 = true;
+builder.Inline("Customer")
+    .Add("?", cs8)
+    .Add("customer = null")
+    .Add("!", cs8)
+    .Add(";");
     .Done();
 ```
 
